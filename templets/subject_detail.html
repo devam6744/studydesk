@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject.name }} — StudyDesk{% endblock %}
+{% block page_title %}{{ subject.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── BACK LINK ── */
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: #7a7a99;
+    margin-bottom: 20px;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: #5b6af0; }
+
+  /* ── SUBJECT HEADER ── */
+  .subject-header {
+    background-color: #17171e;
+    border: 1px solid #2a2a38;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 20px;
+  }
+  .subject-header__left { flex: 1; }
+  .subject-header__name {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800; color: #e8e8f0;
+    margin-bottom: 4px;
+  }
+  .subject-header__desc { font-size: 14px; color: #7a7a99; }
+
+  .subject-header__progress {
+    text-align: right; min-width: 120px;
+  }
+  .progress-percent {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px; font-weight: 800; color: #5b6af0;
+    line-height: 1;
+  }
+  .progress-label { font-size: 12px; color: #7a7a99; margin-bottom: 8px; }
+  .progress-bar-wrap { width: 120px; height: 5px; background-color: #2a2a38; border-radius: 99px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #5b6af0, #4ec9a0);
+    border-radius: 99px; transition: width 0.8s ease;
+  }
+
+  /* ── ADD UNIT FORM ── */
+  .add-unit-card {
+    background-color: #17171e;
+    border: 1px solid #2a2a38;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 24px;
+  }
+  .add-unit-card__title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700; color: #e8e8f0;
+    margin-bottom: 16px;
+  }
+  .unit-form-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 14px; align-items: end;
+  }
+  @media (max-width: 700px) {
+    .unit-form-grid { grid-template-columns: 1fr; }
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label {
+    font-size: 12px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.08em; color: #7a7a99;
+  }
+
+  /* ── UNITS LIST ── */
+  .units-header {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .units-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700; color: #e8e8f0;
+  }
+  .units-count {
+    font-size: 12px; color: #7a7a99;
+  }
+
+  .unit-item {
+    background-color: #17171e;
+    border: 1px solid #2a2a38;
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .unit-item:hover { border-color: #2a2a38; transform: translateX(3px); }
+
+  /* Status dot on left */
+  .unit-item__dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-not-started { background-color: #7a7a99; }
+  .dot-in-progress { background-color: #f0955b; }
+  .dot-completed   { background-color: #4ec9a0; }
+
+  .unit-item__info { flex: 1; }
+  .unit-item__name {
+    font-size: 14px; font-weight: 500; color: #e8e8f0;
+    margin-bottom: 2px;
+  }
+  .unit-item__notes-preview {
+    font-size: 12px; color: #7a7a99;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 300px;
+  }
+
+  .unit-item__right {
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  /* Quick status select dropdown */
+  .status-select {
+    background-color: #1f1f2a;
+    border: 1px solid #2a2a38;
+    border-radius: 6px;
+    padding: 5px 10px;
+    color: #e8e8f0;
+    font-family: inherit; font-size: 12px;
+    outline: none; cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .status-select:focus { border-color: #5b6af0; }
+
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px; border-radius: 99px;
+    font-size: 11px; font-weight: 500; white-space: nowrap;
+  }
+  .badge-not-started { background-color: rgba(122,122,153,0.15); color: #7a7a99; }
+  .badge-in-progress { background-color: rgba(240,149,91,0.15);  color: #f0955b; }
+  .badge-completed   { background-color: rgba(78,201,160,0.15);  color: #4ec9a0; }
+
+  .unit-item__actions { display: flex; gap: 6px; }
+
+  .action-btn {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: grid; place-items: center;
+    font-size: 13px; cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    color: #7a7a99; background: transparent;
+    text-decoration: none;
+  }
+  .action-btn:hover {
+    background-color: #1f1f2a;
+    color: #e8e8f0;
+    border-color: #2a2a38;
+  }
+  .action-btn-danger:hover {
+    background-color: rgba(224,92,92,0.15);
+    color: #e05c5c;
+    border-color: rgba(224,92,92,0.3);
+  }
+
+  /* ── EMPTY UNITS ── */
+  .empty-units {
+    text-align: center; padding: 36px 0;
+    color: #7a7a99;
+  }
+  .empty-units__icon { font-size: 36px; opacity: 0.4; margin-bottom: 10px; }
+  .empty-units__text { font-size: 14px; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- BACK -->
+<a href="{% url 'subject_list' %}" class="back-link">← Back to Subjects</a>
+
+<!-- SUBJECT HEADER -->
+<div class="subject-header">
+  <div class="subject-header__left">
+    <div class="subject-header__name">📖 {{ subject.name }}</div>
+    {% if subject.description %}
+      <div class="subject-header__desc">{{ subject.description }}</div>
+    {% endif %}
+  </div>
+  <div class="subject-header__progress">
+    <div class="progress-label">Progress</div>
+    <div class="progress-percent">{{ progress }}%</div>
+    <div class="progress-bar-wrap" style="margin-left:auto; margin-top:8px;">
+      <div class="progress-bar-fill" style="width:'{{ progress }}%'"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD UNIT FORM -->
+<div class="add-unit-card">
+  <div class="add-unit-card__title">＋ Add New Unit</div>
+  <form method="POST" action="">
+    {% csrf_token %}
+    <div class="unit-form-grid">
+      <div class="form-group">
+        <label class="form-label">Unit Name *</label>
+        {{ form.name }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        {{ form.status }}
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary">Add Unit</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- UNITS LIST -->
+<div class="units-header">
+  <h3>Units</h3>
+  <span class="units-count">{{ units.count }} unit{{ units.count|pluralize }}</span>
+</div>
+
+{% if units %}
+  {% for unit in units %}
+    <div class="unit-item">
+      <!-- Status dot -->
+      <div class="unit-item__dot dot-{{ unit.status }}"></div>
+
+      <!-- Unit info -->
+      <div class="unit-item__info">
+        <div class="unit-item__name">{{ unit.name }}</div>
+        {% if unit.notes %}
+          <div class="unit-item__notes-preview">{{ unit.notes }}</div>
+        {% endif %}
+      </div>
+
+      <div class="unit-item__right">
+        <!-- Badge -->
+        <span class="badge {{ unit.get_status_display_class }}">
+          {{ unit.get_status_display }}
+        </span>
+
+        <!-- Quick status change form -->
+        <form method="POST" action="{% url 'unit_update_status' unit.pk %}">
+          {% csrf_token %}
+          <select name="status" class="status-select"
+                  onchange="this.form.submit()"
+                  title="Change status">
+            <option value="not_started" {% if unit.status == 'not_started' %}selected{% endif %}>Not Started</option>
+            <option value="in_progress" {% if unit.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+            <option value="completed"   {% if unit.status == 'completed'   %}selected{% endif %}>Completed</option>
+          </select>
+        </form>
+
+        <!-- View/Edit button -->
+        <a href="{% url 'unit_detail' unit.pk %}" class="action-btn" title="View/Edit">✏️</a>
+
+        <!-- Delete button -->
+        <form method="POST" action="{% url 'unit_delete' unit.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="action-btn action-btn-danger"
+                  title="Delete unit"
+                  onclick="return confirm('Delete unit {{ unit.name }}?')">✕</button>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+
+{% else %}
+  <div class="empty-units">
+    <div class="empty-units__icon">📝</div>
+    <div class="empty-units__text">No units yet. Add your first unit above.</div>
+  </div>
+{% endif %}
+
+{% endblock %}

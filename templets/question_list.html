@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block title %}Questions — StudyDesk{% endblock %}
+{% block page_title %}Important Questions{% endblock %}
+
+{% block extra_css %}
+<style>
+
+  /* ── PAGE LAYOUT ── */
+  .page-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .page-layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── ADD QUESTION CARD (right side) ── */
+  .add-card {
+    background-color: #17171e;
+    border: 1px solid #2a2a38;
+    border-radius: 14px;
+    padding: 22px;
+    position: sticky;
+    top: 80px; /* stick below topbar */
+  }
+
+  .add-card__title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: #e8e8f0; margin-bottom: 18px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .form-label {
+    font-size: 12px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: #7a7a99;
+  }
+
+  /* ── FILTER BAR (left side top) ── */
+  .filter-bar {
+    background-color: #17171e;
+    border: 1px solid #2a2a38;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .filter-bar__label {
+    font-size: 12px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: #7a7a99; flex-shrink: 0;
+  }
+
+  .filter-select {
+    background-color: #1f1f2a;
+    border: 1px solid #2a2a38;
+    border-radius: 8px; padding: 7px 12px;
+    color: #e8e8f0; font-family: inherit; font-size: 13px;
+    outline: none; cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .filter-select:focus { border-color: #5b6af0; }
+
+  .filter-btn {
+    padding: 7px 14px; border-radius: 8px;
+    background-color: #5b6af0; color: #fff;
+    font-size: 13px; font-weight: 500;
+    border: none; cursor: pointer; font-family: inherit;
+    transition: background 0.2s;
+  }
+  .filter-btn:hover { background-color: #6e7cf5; }
+
+  .clear-btn {
+    padding: 7px 14px; border-radius: 8px;
+    background-color: #1f1f2a;
+    border: 1px solid #2a2a38;
+    color: #7a7a99; font-size: 13px;
+    cursor: pointer; font-family: inherit;
+    transition: color 0.2s, border-color 0.2s;
+    text-decoration: none;
+    display: inline-flex; align-items: center;
+  }
+  .clear-btn:hover { color: #e05c5c; border-color: rgba(224,92,92,0.3); }
+
+  /* ── QUESTIONS COUNT ── */
+  .questions-meta {
+    font-size: 13px; color: #7a7a99;
+    margin-bottom: 12px;
+  }
+  .questions-meta span { color: #5b6af0; font-weight: 600; }
+
+  /* ── QUESTION CARD ── */
+  .question-card {
+    background-color: #17171e;
+    border: 1px solid #2a2a38;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    display: flex; gap: 14px;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .question-card:hover {
+    border-color: #5b6af0;
+    transform: translateX(3px);
+  }
+
+  /* Left accent bar */
+  .question-card__bar {
+    width: 3px; border-radius: 99px;
+    background-color: #5b6af0;
+    flex-shrink: 0; align-self: stretch;
+    min-height: 40px;
+  }
+
+  .question-card__body { flex: 1; }
+
+  .question-card__text {
+    font-size: 14px; color: #e8e8f0;
+    line-height: 1.6; margin-bottom: 10px;
+  }
+
+  /* Subject → Unit breadcrumb under question */
+  .question-card__meta {
+    display: flex; align-items: center;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .question-card__subject {
+    font-size: 11px; font-weight: 500;
+    padding: 3px 10px; border-radius: 99px;
+    background-color: rgba(91,106,240,0.12);
+    color: #5b6af0;
+  }
+  .question-card__unit {
+    font-size: 11px;
+    padding: 3px 10px; border-radius: 99px;
+    background-color: rgba(240,149,91,0.10);
+    color: #f0955b;
+  }
+  .question-card__date { font-size: 11px; color: #7a7a99; margin-left: auto; }
+
+  /* Delete button */
+  .question-card__delete {
+    background: transparent; border: none;
+    color: #7a7a99; font-size: 14px;
+    cursor: pointer; padding: 4px 6px;
+    border-radius: 6px; align-self: flex-start;
+    transition: color 0.2s, background 0.2s;
+  }
+  .question-card__delete:hover {
+    color: #e05c5c;
+    background-color: rgba(224,92,92,0.12);
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center; padding: 48px 20px; color: #7a7a99;
+  }
+  .empty-state__icon { font-size: 40px; opacity: 0.4; margin-bottom: 12px; }
+  .empty-state__title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700; color: #e8e8f0; margin-bottom: 6px;
+  }
+  .empty-state__text { font-size: 13px; }
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-layout">
+
+  <!-- LEFT: Questions list -->
+  <div>
+
+    <!-- FILTER BAR -->
+    <!--
+      GET request se filter hoga.
+      Jab user "Apply" dabayega toh URL ban jaayega:
+      /questions/?subject=3&unit=7
+    -->
+    <form method="GET" action="" class="filter-bar">
+      <span class="filter-bar__label">Filter:</span>
+
+      <!-- Subject dropdown -->
+      <select name="subject" class="filter-select"
+              onchange="this.form.submit()">
+        <option value="">All Subjects</option>
+        {% for subject in subjects %}
+          <option value="{{ subject.pk }}"
+            {% if selected_subject == subject.pk|stringformat:"s" %}selected{% endif %}>
+            {{ subject.name }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <!-- Unit dropdown — sirf tab dikhega jab subject select ho -->
+      {% if units %}
+        <select name="unit" class="filter-select">
+          <option value="">All Units</option>
+          {% for unit in units %}
+            <option value="{{ unit.pk }}"
+              {% if selected_unit == unit.pk|stringformat:"s" %}selected{% endif %}>
+              {{ unit.name }}
+            </option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="filter-btn">Apply</button>
+      {% endif %}
+
+      <!-- Clear filter button -->
+      {% if selected_subject or selected_unit %}
+        <a href="{% url 'question_list' %}" class="clear-btn">✕ Clear</a>
+      {% endif %}
+
+    </form>
+
+    <!-- QUESTIONS COUNT -->
+    <div class="questions-meta">
+      Showing <span>{{ questions.count }}</span>
+      question{{ questions.count|pluralize }}
+      {% if selected_subject %}(filtered){% endif %}
+    </div>
+
+    <!-- QUESTIONS LIST -->
+    {% if questions %}
+      {% for question in questions %}
+        <div class="question-card">
+          <div class="question-card__bar"></div>
+
+          <div class="question-card__body">
+            <div class="question-card__text">{{ question.text }}</div>
+            <div class="question-card__meta">
+              <!-- Subject name (accessed through unit → subject) -->
+              <span class="question-card__subject">
+                📖 {{ question.unit.subject.name }}
+              </span>
+              <!-- Unit name -->
+              <span class="question-card__unit">
+                {{ question.unit.name }}
+              </span>
+              <span class="question-card__date">
+                {{ question.created_at|date:"d M Y" }}
+              </span>
+            </div>
+          </div>
+
+          <!-- DELETE -->
+          <form method="POST" action="{% url 'question_delete' question.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="question-card__delete"
+                    onclick="return confirm('Delete this question?')"
+                    title="Delete">✕</button>
+          </form>
+        </div>
+      {% endfor %}
+
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state__icon">❓</div>
+        <div class="empty-state__title">No questions yet</div>
+        <div class="empty-state__text">
+          Add your first important question using the form →
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+
+  <!-- RIGHT: Add question form -->
+  <div class="add-card">
+    <div class="add-card__title">＋ Add Question</div>
+
+    <form method="POST" action="">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">Select Unit</label>
+        {{ form.unit }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Question</label>
+        {{ form.text }}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">
+        Save Question
+      </button>
+
+    </form>
+
+    <!-- Show errors if any -->
+    {% if form.errors %}
+      {% for field in form %}
+        {% for error in field.errors %}
+          <p style="color:#e05c5c; font-size:13px; margin-top:8px;">{{ error }}</p>
+        {% endfor %}
+      {% endfor %}
+    {% endif %}
+
+  </div>
+
+</div>
+
+{% endblock %}

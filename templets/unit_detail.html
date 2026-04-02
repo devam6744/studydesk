@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}{{ unit.name }} — StudyDesk{% endblock %}
+{% block page_title %}{{ unit.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: #7a7a99;
+    margin-bottom: 20px; transition: color 0.2s;
+  }
+  .back-link:hover { color: #5b6af0; }
+
+  /* ── BREADCRUMB ── */
+  .breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: #7a7a99;
+    margin-bottom: 20px;
+  }
+  .breadcrumb a { color: #5b6af0; transition: opacity 0.2s; }
+  .breadcrumb a:hover { opacity: 0.8; }
+  .breadcrumb__sep { opacity: 0.4; }
+
+  /* ── UNIT HEADER ── */
+  .unit-header {
+    background-color: #17171e;
+    border: 1px solid #2a2a38;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 16px;
+  }
+  .unit-header__name {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 800; color: #e8e8f0;
+  }
+  .unit-header__subject {
+    font-size: 13px; color: #7a7a99; margin-top: 4px;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 5px 14px; border-radius: 99px;
+    font-size: 13px; font-weight: 500;
+  }
+  .badge-not-started { background-color: rgba(122,122,153,0.15); color: #7a7a99; }
+  .badge-in-progress { background-color: rgba(240,149,91,0.15);  color: #f0955b; }
+  .badge-completed   { background-color: rgba(78,201,160,0.15);  color: #4ec9a0; }
+
+  /* ── EDIT FORM ── */
+  .edit-card {
+    background-color: #17171e;
+    border: 1px solid #2a2a38;
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .edit-card__title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700; color: #e8e8f0;
+    margin-bottom: 20px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .form-label {
+    font-size: 12px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.08em; color: #7a7a99;
+  }
+
+  .form-actions {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 20px; padding-top: 20px;
+    border-top: 1px solid #2a2a38;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="{% url 'subject_list' %}">Subjects</a>
+  <span class="breadcrumb__sep">›</span>
+  <a href="{% url 'subject_detail' subject.pk %}">{{ subject.name }}</a>
+  <span class="breadcrumb__sep">›</span>
+  <span>{{ unit.name }}</span>
+</div>
+
+<!-- UNIT HEADER -->
+<div class="unit-header">
+  <div>
+    <div class="unit-header__name">📝 {{ unit.name }}</div>
+    <div class="unit-header__subject">{{ subject.name }}</div>
+  </div>
+  <span class="badge {{ unit.get_status_display_class }}">
+    {{ unit.get_status_display }}
+  </span>
+</div>
+
+<!-- EDIT FORM -->
+<div class="edit-card">
+  <div class="edit-card__title">Edit Unit</div>
+
+  <form method="POST" action="">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label class="form-label">Unit Name *</label>
+      {{ form.name }}
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      {{ form.status }}
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      {{ form.notes }}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="{% url 'subject_detail' subject.pk %}" class="btn btn-secondary">Cancel</a>
+
+      <!-- Delete unit -->
+      <form method="POST" action="{% url 'unit_delete' unit.pk %}"
+            style="margin-left: auto;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger"
+                onclick="return confirm('Delete this unit permanently?')">
+          Delete Unit
+        </button>
+      </form>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

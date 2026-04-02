@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Login — StudyDesk{% endblock %}
+
+{% block extra_css %}
+<style>
+  .sidebar, .topbar { display: none !important; }
+  .main-wrapper { margin-left: 0 !important; }
+  .main-content { padding: 0 !important; }
+
+  .auth-page {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-color: #0f0f13;
+    background-image:
+      linear-gradient(#2a2a38 1px, transparent 1px),
+      linear-gradient(90deg, #2a2a38 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    background-color: #17171e;
+    border: 1px solid #2a2a38;
+    border-radius: 20px;
+    padding: 40px 36px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    animation: fadeUp 0.4s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+  .auth-logo-icon {
+    width: 40px; height: 40px;
+    background-color: #5b6af0;
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 20px;
+  }
+  .auth-logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800;
+    color: #e8e8f0;
+  }
+
+  .auth-heading {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px; font-weight: 700;
+    margin-bottom: 6px;
+    color: #e8e8f0;
+  }
+  .auth-subtext { font-size: 14px; color: #7a7a99; margin-bottom: 28px; }
+
+  .auth-messages { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .auth-form { display: flex; flex-direction: column; gap: 16px; }
+
+  .input-wrapper { display: flex; flex-direction: column; gap: 6px; }
+  .input-wrapper label {
+    font-size: 12px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: #7a7a99;
+  }
+  .input-wrapper input {
+    background-color: #1f1f2a;
+    border: 1px solid #2a2a38;
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: #e8e8f0;
+    font-family: inherit; font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  .input-wrapper input:focus {
+    border-color: #5b6af0;
+    box-shadow: 0 0 0 3px rgba(91,106,240,0.15);
+  }
+  .input-wrapper input::placeholder { color: #7a7a99; }
+
+  .auth-btn {
+    width: 100%; padding: 13px;
+    background-color: #5b6af0;
+    color: #fff; border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer; margin-top: 4px;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    letter-spacing: 0.03em;
+  }
+  .auth-btn:hover { background-color: #6e7cf5; box-shadow: 0 0 24px rgba(91,106,240,0.35); }
+  .auth-btn:active { transform: scale(0.98); }
+
+  .auth-footer { text-align: center; margin-top: 24px; font-size: 14px; color: #7a7a99; }
+  .auth-footer a { color: #5b6af0; font-weight: 500; }
+  .auth-footer a:hover { opacity: 0.8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <div class="auth-logo-icon">📚</div>
+      <span class="auth-logo-text">StudyDesk</span>
+    </div>
+
+    <h1 class="auth-heading">Welcome back</h1>
+    <p class="auth-subtext">Log in to continue your study session.</p>
+
+    {% if messages %}
+      <div class="auth-messages">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">
+            <span>{{ message }}</span>
+            <span class="alert__close" onclick="this.parentElement.remove()">✕</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form class="auth-form" method="POST" action="">
+      {% csrf_token %}
+
+      <div class="input-wrapper">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username"
+               placeholder="Enter your username"
+               autocomplete="username" required />
+      </div>
+
+      <div class="input-wrapper">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               placeholder="Enter your password"
+               autocomplete="current-password" required />
+      </div>
+
+      <button type="submit" class="auth-btn">Log In →</button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account?
+      <a href="{% url 'signup' %}">Sign up free</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
